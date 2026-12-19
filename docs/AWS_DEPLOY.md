@@ -37,8 +37,11 @@ You need:
 - Python 3.12 virtual environment in the project (`.venv`).
 - Docker is NOT needed.
 
-Pick one region and use it everywhere. This guide uses `us-west-2` (Oregon).
-In the AWS Console, select `us-west-2` at the top right and keep it.
+Pick one region and use it everywhere. This guide uses `ap-southeast-2` (Oregon).
+In the AWS Console, select `ap-southeast-2` at the top right and keep it.
+
+> **New AWS Free plan accounts (Sign up for AWS new experience):** each project is locked to one region. For India it is `ap-southeast-2` (Sydney). Calls to other regions fail with an organization policy error. Use the region shown in AWS Settings, or run `AWS_REGION=<region> bash aws/deploy.sh`.
+
 
 ### Add a budget alert first
 
@@ -56,7 +59,7 @@ Run in Git Bash:
 aws configure
 ```
 
-Enter your Access Key ID, Secret Access Key, region `us-west-2`, output `json`.
+Enter your Access Key ID, Secret Access Key, region `ap-southeast-2`, output `json`.
 Never commit these keys. `.gitignore` already ignores `.env`.
 
 Check it works:
@@ -119,7 +122,7 @@ One command builds and deploys everything:
 bash aws/deploy.sh
 ```
 
-The script runs `sam deploy` for stack `clear-air-window` in `us-west-2`.
+The script runs `sam deploy` for stack `clear-air-window` in `ap-southeast-2`.
 The first run asks nothing (defaults are used) and creates a small S3 bucket
 for the package (through `--resolve-s3`). The stack creates:
 
@@ -133,7 +136,7 @@ Deploy takes about 2-4 minutes. When it finishes, the script prints the API URL,
 for example:
 
 ```
-https://abc123def4.execute-api.us-west-2.amazonaws.com/prod/
+https://abc123def4.execute-api.ap-southeast-2.amazonaws.com/prod/
 ```
 
 Write this URL down. It goes into the frontend in Step 7.
@@ -141,10 +144,10 @@ Write this URL down. It goes into the frontend in Step 7.
 If you deploy by hand instead:
 
 ```bash
-sam deploy --guided --template-file aws/template.yaml --stack-name clear-air-window --region us-west-2
+sam deploy --guided --template-file aws/template.yaml --stack-name clear-air-window --region ap-southeast-2
 ```
 
-Answer: Stack name `clear-air-window`, region `us-west-2`, keep default
+Answer: Stack name `clear-air-window`, region `ap-southeast-2`, keep default
 parameters, allow IAM role creation `Y`, disable rollbacks `N`, save arguments
 to `samconfig.toml` `Y`.
 
@@ -153,7 +156,7 @@ to `samconfig.toml` `Y`.
 Set your URL in the shell:
 
 ```bash
-API_URL="https://abc123def4.execute-api.us-west-2.amazonaws.com/prod"
+API_URL="https://abc123def4.execute-api.ap-southeast-2.amazonaws.com/prod"
 curl "$API_URL/health"
 ```
 
@@ -191,7 +194,7 @@ function by hand:
 ```bash
 aws lambda invoke \
   --function-name clear-air-window-snapshot \
-  --region us-west-2 \
+  --region ap-southeast-2 \
   --cli-binary-format raw-in-base64-out \
   --payload '{}' snapshot-out.json
 cat snapshot-out.json
@@ -222,7 +225,7 @@ Open `frontend/config.js` and put your API URL inside the quotes. Keep the
 trailing slash:
 
 ```js
-window.CLEAR_AIR_API_BASE = "https://abc123def4.execute-api.us-west-2.amazonaws.com/prod/";
+window.CLEAR_AIR_API_BASE = "https://abc123def4.execute-api.ap-southeast-2.amazonaws.com/prod/";
 ```
 
 When this is empty, the frontend calls the same server (`/`), which is what the
@@ -299,7 +302,7 @@ Keep costs low:
 Delete everything when done:
 
 ```bash
-sam delete --stack-name clear-air-window --region us-west-2
+sam delete --stack-name clear-air-window --region ap-southeast-2
 ```
 
 Then delete the Amplify app in the Amplify console if you also want to stop

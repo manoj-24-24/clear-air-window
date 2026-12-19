@@ -10,6 +10,8 @@ sample grounds are seeded once on cold start.
 
 from __future__ import annotations
 
+import os
+
 try:
     from mangum import Mangum  # type: ignore
 except Exception:  # pragma: no cover - optional dependency for local runs
@@ -24,6 +26,9 @@ if Mangum is not None:
     except Exception:  # table may not exist yet during first deploy
         pass
 
-    handler = Mangum(app, lifespan="off")
+    # API Gateway HTTP API with a named stage (for example /prod) keeps the
+    # stage in the raw path. Strip it so FastAPI sees /health, /api/... .
+    stage_path = os.getenv("API_STAGE_PATH") or None
+    handler = Mangum(app, lifespan="off", api_gateway_base_path=stage_path)
 else:
     handler = None

@@ -8,10 +8,10 @@ Follow the "Keep costs low" tips in each step.
 
 ## 1. Pick one region and stay in it
 
-Use one region for everything. Recommended: `us-west-2` (Oregon).
+Use one region for everything. Recommended: `ap-southeast-2` (Oregon).
 Many Bedrock models are available there, and Strands defaults to it.
 
-In the AWS Console top-right, select `us-west-2` and keep it.
+In the AWS Console top-right, select `ap-southeast-2` and keep it.
 
 ## 2. Create a budget alert (do this first)
 
@@ -39,7 +39,7 @@ Better for production: use an IAM role on Lambda instead of access keys.
 
 Set in your Lambda environment or local `.env`:
 - `BEDROCK_ENABLED=true`
-- `AWS_REGION=us-west-2`
+- `AWS_REGION=ap-southeast-2`
 - `BEDROCK_MODEL_ID=` (leave empty for Strands default, or set a model id)
 
 ## 5. Deploy the backend (FastAPI) to Lambda

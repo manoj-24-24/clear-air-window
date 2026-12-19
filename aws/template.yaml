@@ -33,6 +33,7 @@ Globals:
         TABLE_NAME: !Ref DataTable
         ALLOWED_ORIGINS: !Ref AllowedOrigins
         APP_ENV: aws
+        API_STAGE_PATH: !Sub '/${StageName}'
 
 Resources:
   # -------------------------------------------------------------------------
