@@ -1,0 +1,138 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Clear Air Window - serverless backend.
+  API Gateway (HTTP API) + Lambda (FastAPI) + DynamoDB + EventBridge hourly snapshot job.
+  The frontend is hosted separately on AWS Amplify.
+
+Parameters:
+  StageName:
+    Type: String
+    Default: prod
+    Description: API Gateway stage name.
+  AllowedOrigins:
+    Type: String
+    Default: '*'
+    Description: >
+      Comma-separated list of web origins allowed to call the API.
+      Local/hackathon: '*'. Production: your Amplify URL, for example https://main.abc123.amplifyapp.com
+  SnapshotSchedule:
+    Type: String
+    Default: rate(1 hour)
+    Description: EventBridge schedule for the hourly forecast snapshot job.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures:
+      - x86_64
+    MemorySize: 512
+    Environment:
+      Variables:
+        STORAGE_BACKEND: dynamodb
+        TABLE_NAME: !Ref DataTable
+        ALLOWED_ORIGINS: !Ref AllowedOrigins
+        APP_ENV: aws
+
+Resources:
+  # -------------------------------------------------------------------------
+  # DynamoDB: one table for grounds, practice plans and hourly snapshots
+  # -------------------------------------------------------------------------
+  DataTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  # -------------------------------------------------------------------------
+  # HTTP API in front of the FastAPI Lambda
+  # -------------------------------------------------------------------------
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref StageName
+      CorsConfiguration:
+        AllowOrigins: !Split [',', !Ref AllowedOrigins]
+        AllowMethods:
+          - GET
+          - POST
+          - DELETE
+          - OPTIONS
+        AllowHeaders:
+          - '*'
+
+  # -------------------------------------------------------------------------
+  # API Lambda: FastAPI app wrapped with Mangum
+  # -------------------------------------------------------------------------
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: clear-air-window-api
+      Description: Clear Air Window FastAPI backend
+      CodeUri: dist/api
+      Handler: backend.lambda_handler.handler
+      Timeout: 29
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DataTable
+      Events:
+        ApiProxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: ANY
+
+  # -------------------------------------------------------------------------
+  # EventBridge (scheduled) -> Lambda: hourly forecast snapshots to DynamoDB
+  # -------------------------------------------------------------------------
+  SnapshotFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: clear-air-window-snapshot
+      Description: Hourly Open-Meteo forecast snapshots for saved grounds
+      CodeUri: dist/api
+      Handler: backend.snapshot_handler.handler
+      Timeout: 60
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DataTable
+      Events:
+        HourlySnapshot:
+          Type: Schedule
+          Properties:
+            Name: clear-air-window-hourly-snapshot
+            Description: Save hourly forecast snapshots for all saved grounds
+            Schedule: !Ref SnapshotSchedule
+            Enabled: true
+
+Outputs:
+  ApiUrl:
+    Description: API base URL. Put this in frontend/config.js as window.CLEAR_AIR_API_BASE.
+    Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}/'
+  HealthCheckUrl:
+    Description: Open this URL to check the deployed API.
+    Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}/health'
+  TableName:
+    Description: DynamoDB table name (single-table design).
+    Value: !Ref DataTable
+  ApiFunctionName:
+    Description: API Lambda function name (for logs and manual tests).
+    Value: !Ref ApiFunction
+  SnapshotFunctionName:
+    Description: EventBridge snapshot Lambda function name (for manual tests).
+    Value: !Ref SnapshotFunction

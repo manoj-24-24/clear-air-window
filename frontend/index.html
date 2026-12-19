@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clear Air Window</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+</head>
+<body>
+    <div id="snow-bg" aria-hidden="true"></div>
+    <div class="app-shell">
+        <!-- Top Navigation -->
+        <header class="top-nav">
+            <div class="nav-brand">
+                <span class="brand-icon">🌬️</span>
+                <div>
+                    <h1>Clear Air Window</h1>
+                    <p class="brand-tag">Find the right time. Choose the better ground.</p>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+                <button class="nav-btn" data-view="grounds">Grounds</button>
+                <button class="nav-btn" data-view="compare">Compare</button>
+                <button class="nav-btn" data-view="forecast">Forecast</button>
+                <button class="nav-btn" data-view="reliability">Trust</button>
+                <button class="nav-btn" data-view="settings">Settings</button>
+                <button class="nav-btn" data-view="live">Live</button>
+                <button class="nav-btn" data-view="map">Map</button>
+                <button class="nav-btn" data-view="simulator">Simulator</button>
+                <button class="nav-btn" data-view="planner">Planner</button>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="view active">
+                <div class="view-header">
+                    <h2>Dashboard</h2>
+                    <p class="view-sub">Current conditions and practice recommendations</p>
+                <div class="location-actions">
+                    <button id="btn-find-near-me" class="btn-primary">Find Grounds Near Me</button>
+                    <button id="btn-manual-location" class="btn-secondary">Set Location Manually</button>
+                </div>
+                </div>
+                <div class="dashboard-grid">
+                    <!-- Current Conditions Card -->
+                    <div class="card conditions-card">
+                        <div class="card-header">
+                            <h3>Current Conditions</h3>
+                            <span class="last-updated" id="dash-updated">Loading...</span>
+                        </div>
+                        <div class="conditions-body">
+                            <div class="live-gauge">
+                                <div class="gauge-circle" id="dash-gauge">
+                                    <span class="gauge-value" id="dash-gauge-value">--</span>
+                                    <span class="gauge-label">AQI</span>
+                                </div>
+                                <span class="gauge-status" id="dash-gauge-status">Loading...</span>
+                            </div>
+                            <div class="condition-item">
+                                <span class="condition-label">Location</span>
+                                <span class="condition-value" id="dash-location">--</span>
+                            </div>
+                            <div class="condition-item">
+                                <span class="condition-label">Temperature</span>
+                                <span class="condition-value" id="dash-temp">--</span>
+                            </div>
+                            <div class="condition-item">
+                                <span class="condition-label">Air Quality (US AQI)</span>
+                                <span class="condition-value" id="dash-aqi">--</span>
+                            </div>
+                            <div class="condition-item">
+                                <span class="condition-label">PM2.5</span>
+                                <span class="condition-value" id="dash-pm25">--</span>
+                            </div>
+                            <div class="condition-item">
+                                <span class="condition-label">Wind Speed</span>
+                                <span class="condition-value" id="dash-wind">--</span>
+                            </div>
+                            <div class="condition-item">
+                                <span class="condition-label">Condition</span>
+                                <span class="condition-value" id="dash-condition">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommendation Card -->
+                    <div class="card recommendation-card">
+                        <div class="card-header">
+                            <h3>Practice Recommendation</h3>
+                        </div>
+                        <div id="dash-recommendation" class="recommendation-body">
+                            <p class="loading-text">Loading recommendation...</p>
+                        </div>
+                    </div>
+
+                    <!-- Best Window Card -->
+                    <div class="card best-window-card">
+                        <div class="card-header">
+                            <h3>Best Practice Window</h3>
+                        </div>
+                        <div id="dash-best-window" class="best-window-body">
+                            <p class="loading-text">Loading...</p>
+                            <div class="breeze"></div>
+                        </div>
+                    </div>
+
+                    <!-- Reliability Summary Card -->
+                    <div class="card reliability-summary-card">
+                        <div class="card-header">
+                            <h3>Data Trust</h3>
+                        </div>
+                        <div id="dash-reliability" class="reliability-body">
+                            <p class="loading-text">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Grounds View -->
+            <section id="view-grounds" class="view">
+                <div class="view-header">
+                    <h2>Ground Management</h2>
+                    <p class="view-sub">Add and manage cricket grounds for comparison</p>
+                </div>
+                <div class="grounds-layout">
+                    <div class="card add-ground-card">
+                        <div class="card-header">
+                            <h3>Add New Ground</h3>
+                        </div>
+                        <form id="add-ground-form" class="ground-form">
+                            <div class="form-group">
+                                <label for="ground-name">Ground Name</label>
+                                <input type="text" id="ground-name" placeholder="e.g. University Cricket Ground" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="ground-city">City</label>
+                                <input type="text" id="ground-city" placeholder="e.g. New Delhi" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="ground-lat">Latitude</label>
+                                    <input type="number" id="ground-lat" step="0.0001" placeholder="28.6139" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ground-lon">Longitude</label>
+                                    <input type="number" id="ground-lon" step="0.0001" placeholder="77.2090" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="ground-desc">Description (optional)</label>
+                                <input type="text" id="ground-desc" placeholder="Location description">
+                            </div>
+                            <div class="form-group">
+                                <label for="ground-image">Image (optional)</label>
+                                <input type="file" id="ground-image-file" accept="image/jpeg,image/png,image/webp" class="file-input">
+                                <p class="form-hint">JPG, PNG or WebP. Max 5 MB.</p>
+                                <div id="image-preview" class="image-preview" hidden></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="ground-image-url">Or Image URL (optional)</label>
+                                <input type="text" id="ground-image-url" placeholder="https://example.com/image.jpg">
+                            </div>
+                            <button type="submit" class="btn-primary">Add Ground</button>
+                        </form>
+                        <p class="form-note">Sample grounds are marked as "Sample" until verified. Never invent coordinates.</p>
+                    </div>
+                    <div class="card ground-list-card">
+                        <div class="card-header">
+                            <h3>Saved Grounds</h3>
+                            <span id="ground-count" class="count-badge">0</span>
+                        </div>
+                        <div id="ground-list" class="ground-list">
+                            <p class="empty-state">No grounds saved yet. Add one above.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Compare View -->
+            <section id="view-compare" class="view">
+                <div class="view-header">
+                    <h2>Ground Comparison</h2>
+                    <p class="view-sub">Compare air quality and weather across grounds</p>
+                </div>
+                <div class="compare-controls">
+                    <button id="btn-run-compare" class="btn-primary">Compare All Grounds</button>
+                    <p class="compare-note">Compare at least 3 grounds for best results.</p>
+                </div>
+                <div id="compare-results" class="compare-results">
+                    <p class="empty-state">Click "Compare All Grounds" to see results.</p>
+                </div>
+            </section>
+
+            <!-- Forecast View -->
+            <section id="view-forecast" class="view">
+                <div class="view-header">
+                    <h2>Hourly Forecast</h2>
+                    <p class="view-sub">Next 12 hours of weather and air quality</p>
+                </div>
+                <div class="card forecast-card">
+                    <div class="card-header">
+                        <h3>Hourly Practice Window</h3>
+                        <select id="forecast-location" class="location-select">
+                            <option value="default">Default Location</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="forecast-chart"></canvas>
+                        <p id="forecast-chart-empty" class="empty-state">Set location on the Dashboard to see the hourly forecast graph.</p>
+                    </div>
+                    <div id="forecast-timeline" class="forecast-timeline">
+                        <p class="loading-text">Loading forecast...</p>
+                    </div>
+                    <div id="weather-scene" class="weather-scene"></div>
+                    <p class="forecast-note">
+                        These hours have relatively better forecast conditions than the other hours compared.
+                        This is not a guarantee of safe outdoor conditions.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Reliability View -->
+            <section id="view-reliability" class="view">
+                <div class="view-header">
+                    <h2>Data Trust Indicator</h2>
+                    <p class="view-sub">Understand how reliable the data is</p>
+                </div>
+                <div class="card reliability-card">
+                    <div id="reliability-content" class="reliability-content">
+                        <p class="loading-text">Loading reliability info...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section id="view-settings" class="view">
+                <div class="view-header">
+                    <h2>Settings</h2>
+                    <p class="view-sub">Configure your preferences</p>
+                </div>
+                <div class="card settings-card">
+                    <div class="settings-group">
+                        <h3>Default Location</h3>
+                        <p class="meta">Weather and air quality are loaded for this location.</p>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="settings-lat">Latitude</label>
+                                <input type="number" id="settings-lat" step="0.0001" value="28.6139">
+                            </div>
+                            <div class="form-group">
+                                <label for="settings-lon">Longitude</label>
+                                <input type="number" id="settings-lon" step="0.0001" value="77.2090">
+                            </div>
+                        </div>
+                        <button id="btn-save-settings" class="btn-primary">Save Settings</button>
+                    </div>
+                    <div class="settings-group">
+                        <h3>Data Information</h3>
+                        <p class="meta" id="settings-data-info">No location set.</p>
+                        <div id="settings-data-summary" class="data-summary"></div>
+                        <button type="button" id="btn-delete-location" class="btn-delete" hidden>Delete Saved Location</button>
+                    </div>
+                    <div class="settings-group">
+                        <h3>About</h3>
+                        <p class="meta">
+                            Clear Air Window helps outdoor sports teams find relatively better times and
+                            locations for practice during air pollution. Data comes from Open-Meteo (modelled forecast).
+                            This is not a medical safety guarantee.
+                        </p>
+                    </div>
+                </div>
+            </section>
+            <section id="view-live" class="view">
+                <div class="view-header">
+                    <h2>Live Cricket Analysis</h2>
+                    <p class="view-sub">Real-time ground conditions with analysis points</p>
+                </div>
+                <div class="card live-card">
+                    <p id="live-empty" class="empty-state">Set latitude and longitude on the Dashboard to see live analysis and graphs.</p>
+                    <div id="live-content" style="display: none;">
+                        <div class="live-controls">
+                            <div class="form-group">
+                                <label>Upload Ground Image</label>
+                                <input type="file" id="live-image-input" accept="image/*" class="file-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="live-location-select">Data Location</label>
+                                <select id="live-location-select" class="location-select">
+                                    <option value="current">Current Location</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Mark Analysis Points</label>
+                                <button id="add-point-btn" class="btn-secondary" type="button">Add Point</button>
+                                <span id="point-count">0</span> points marked
+                            </div>
+                        </div>
+                        <p id="live-data-note" class="live-data-note"></p>
+                        <canvas id="live-canvas"></canvas>
+                        <div class="live-charts">
+                            <div class="live-chart-box"><canvas id="temp-chart"></canvas></div>
+                            <div class="live-chart-box"><canvas id="aqi-chart"></canvas></div>
+                            <div class="live-chart-box"><canvas id="wind-chart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        <!-- Map View -->
+            <section id="view-map" class="view">
+                <div class="view-header">
+                    <h2>Interactive Ground Map</h2>
+                    <p class="view-sub">View and select grounds on the map</p>
+                </div>
+                <div class="card map-card">
+                    <div id="map-container" style="height: 500px; width: 100%; border-radius: 12px; position: relative;"></div>
+                    <div class="map-pan-controls">
+                        <button type="button" class="map-pan-btn" data-dir="up">▲</button>
+                        <div class="map-pan-row">
+                            <button type="button" class="map-pan-btn" data-dir="left">◀</button>
+                            <button type="button" class="map-pan-btn" data-dir="right">▶</button>
+                        </div>
+                        <button type="button" class="map-pan-btn" data-dir="down">▼</button>
+                    </div>
+                    <p class="map-note">Click on the map to add a new ground location. Click on markers to view ground details.</p>
+                </div>
+            </section>
+
+            <!-- Simulator View -->
+            <section id="view-simulator" class="view">
+                <div class="view-header">
+                    <h2>What-If Practice Simulator</h2>
+                    <p class="view-sub">Compare different practice times and grounds</p>
+                </div>
+                <div class="card simulator-card">
+                    <div class="simulator-controls">
+                        <div class="form-group">
+                            <label>Select Ground</label>
+                            <select id="sim-ground-select" class="location-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Practice Times to Compare</label>
+                            <div class="time-chips">
+                                <label><input type="checkbox" value="6" checked> 6 AM</label>
+                                <label><input type="checkbox" value="8" checked> 8 AM</label>
+                                <label><input type="checkbox" value="16" checked> 4 PM</label>
+                                <label><input type="checkbox" value="18" checked> 6 PM</label>
+                            </div>
+                        </div>
+                        <button id="btn-run-simulator" class="btn-primary">Run Comparison</button>
+                    </div>
+                    <div id="sim-results" class="sim-results">
+                        <p class="empty-state">Select a ground and run the comparison to see results.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Planner View -->
+            <section id="view-planner" class="view">
+                <div class="view-header">
+                    <h2>Practice Planner</h2>
+                    <p class="view-sub">Schedule and manage practice sessions</p>
+                </div>
+                <div class="planner-layout">
+                    <div class="card add-plan-card">
+                        <div class="card-header">
+                            <h3>Create Practice Plan</h3>
+                        </div>
+                        <form id="add-plan-form" class="ground-form">
+                            <div class="form-group">
+                                <label>Select Ground</label>
+                                <select id="plan-ground-select" class="location-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="plan-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Time</label>
+                                <input type="time" id="plan-time" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Notes (optional)</label>
+                                <textarea id="plan-notes" rows="3" placeholder="Practice notes..."></textarea>
+                            </div>
+                            <button type="submit" class="btn-primary">Save Plan</button>
+                        </form>
+                    </div>
+                    <div class="card plan-list-card">
+                        <div class="card-header">
+                            <h3>Upcoming Plans</h3>
+                            <span id="plan-count" class="count-badge">0</span>
+                        </div>
+                        <div id="plan-list" class="plan-list">
+                            <p class="empty-state">No practice plans yet. Create one above.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loading-overlay" hidden>
+            <div class="loading-card">
+                <div class="spinner"></div>
+                <p id="loading-text">Loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

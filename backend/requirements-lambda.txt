@@ -1,0 +1,8 @@
+# Packages bundled into the Lambda zip by scripts/build_aws.py
+# boto3 is provided by the Lambda Python runtime and is not bundled.
+fastapi
+pydantic
+httpx
+python-dotenv
+python-multipart
+mangum

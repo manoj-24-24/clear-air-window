@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# AWS SAM build output (rebuilt by scripts/build_aws.py)
+aws/dist/
+snapshot-out.json

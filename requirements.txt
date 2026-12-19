@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+httpx
+pydantic
+python-dotenv
+pytest
+anyio
+pillow
+# Optional AI (only needed if BEDROCK_ENABLED=true)
+strands-agents
+boto3
+python-multipart
+# AWS Lambda adapter (used only on AWS)
+mangum

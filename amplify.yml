@@ -1,0 +1,15 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - echo "Clear Air Window is a static frontend. No install step is needed."
+    build:
+      commands:
+        - echo "Serving frontend/ folder as-is."
+  artifacts:
+    baseDirectory: frontend
+    files:
+      - '**/*'
+  cache:
+    paths: []
