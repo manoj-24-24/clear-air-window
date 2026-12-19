@@ -33,13 +33,20 @@ fi
 echo "==> Building Lambda package..."
 "$PYTHON" scripts/build_aws.py
 
+SAM_BIN="sam"
 if ! command -v sam >/dev/null 2>&1; then
-  echo "ERROR: AWS SAM CLI is not installed. See docs/AWS_DEPLOY.md step 2."
-  exit 1
+  if [ -x ".venv/Scripts/sam.exe" ]; then
+    SAM_BIN=".venv/Scripts/sam.exe"
+  elif [ -x ".venv/bin/sam" ]; then
+    SAM_BIN=".venv/bin/sam"
+  else
+    echo "ERROR: AWS SAM CLI is not installed. See docs/AWS_DEPLOY.md step 2."
+    exit 1
+  fi
 fi
 
 echo "==> Deploying stack '$STACK_NAME' in $REGION..."
-sam deploy \
+"$SAM_BIN" deploy \
   --template-file aws/template.yaml \
   --stack-name "$STACK_NAME" \
   --region "$REGION" \

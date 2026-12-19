@@ -78,6 +78,14 @@ On Windows (PowerShell or Git Bash):
 winget install Amazon.SAM-CLI
 ```
 
+If winget fails, install SAM CLI into the project virtual environment:
+
+```bash
+.venv/Scripts/python.exe -m pip install aws-sam-cli
+```
+
+`aws/deploy.sh` finds `.venv/Scripts/sam.exe` automatically.
+
 Or download the Windows installer from the AWS SAM CLI install page:
 https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html
 
