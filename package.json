@@ -1,0 +1,9 @@
+{
+  "name": "clear-air-window",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Clear Air Window static frontend. Build copies frontend/ to dist/ for AWS Amplify.",
+  "scripts": {
+    "build": "node scripts/build_frontend.mjs"
+  }
+}
